@@ -97,3 +97,6 @@ dialog{width:min(860px,95vw);padding:0 18px;border-radius:20px;background:var(--
 .contrast .voice{background:#000}.contrast .voice-captions{background:#000;border:1px solid var(--line)}
 @media(max-width:480px){.voice{padding:13px}.voice-people{gap:10px;justify-content:space-between}.voice-person{min-width:0;flex:1}.voice-volume{grid-template-columns:1fr auto}.voice-volume input{grid-column:1/-1;grid-row:2}}
 @media(prefers-reduced-motion:reduce){.voice-person.speaking .ava{animation:none}}
+.credits{font-size:.95rem;color:#e8d9c8;margin:-4px 0 6px}.award{display:inline-block;margin:4px 0 2px;padding:6px 12px;border-radius:99px;background:#ffd36b1f;border:1px solid #ffd36b55;color:#ffd99a;font-weight:750;font-size:.88rem}
+.cast{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:7px}.cast li{padding:6px 11px;border-radius:99px;background:#ffffff0d;border:1px solid var(--line);font-size:.88rem;line-height:1.3}
+.film-info aside dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;margin:0}.film-info aside dl>div{margin:10px 0}.film-info aside dl>.wide{grid-column:1/-1}.film-info aside dd{overflow-wrap:anywhere}

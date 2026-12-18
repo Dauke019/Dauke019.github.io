@@ -30,6 +30,7 @@ const previous = load('kadr-profile-v1', defaults);
 let profile = {...defaults, name:previous.name, friends:previous.friends, large:previous.large, contrast:previous.contrast, ...load(stateKey, {})};
 const participantId = sessionStorage.getItem('kadr-participant') || crypto.randomUUID();
 sessionStorage.setItem('kadr-participant', participantId);
+if (!profile.favInit) { profile.favorites = [...new Set([...(profile.favorites || []), 'imdb-0265086', 'imdb-0076759', 'imdb-0137523', 'imdb-1853728'])]; profile.favInit = 1; }
 if (!profile.socialInit) { profile.friends = [...new Set([...(profile.friends || []), 'dana', 'amir', 'aliya', 'timur'])]; profile.socialInit = 1; }
 const reactions = {'like':'👍', 'wow':'😮', 'heart':'❤️', 'laugh':'😂'};
 let tab = 'Все';
@@ -155,7 +156,7 @@ function updateResults() {
   const inKadr = document.querySelector('#open-video').checked;
   const items = titles.filter(title => (tab === 'Все' || tab === typeLabel[title.type]) && (!inKadr || playbackFor(title.id)) &&
     (genre === 'Все жанры' || title.genre === genre) &&
-    [title.name, title.original, title.alias, title.cast, title.maker, title.genre, title.type, title.year].filter(Boolean).join(' ').toLocaleLowerCase('ru').includes(q));
+    [title.name, title.original, title.alias, title.cast, title.maker, title.genre, title.type, title.year, ...(title.info?.cast||[]), title.info?.director, title.info?.writers].filter(Boolean).join(' ').toLocaleLowerCase('ru').includes(q));
   document.querySelector('#result-count').textContent = 'Найдено: ' + items.length;
   const limit = tab === 'Все' ? resultLimit : Math.max(resultLimit, 50);
   document.querySelector('#results').innerHTML = items.length ? grid(items.slice(0,limit)) +
@@ -194,13 +195,18 @@ function details(t) {
   const {id, scores=[]}=t, open=playbackFor(id), selected=profile.ratings[id]||0;
   const related=titles.filter(x=>x.id!==id && x.type===t.type).sort((a,b)=>Number(b.genre===t.genre)-Number(a.genre===t.genre));
   const rate=scores.map(([name,score,url])=>`<a class="score" href="${escape(url)}" target="_blank" rel="noopener"><b>${escape(score)}</b><small>${escape(name)} ↗</small></a>`).join('');
-  const info=[[t.type==='Аниме'?'Студия':'Режиссёр',t.maker],['В ролях',t.cast]].filter(pair=>pair[1]).map(([k,v])=>`<div><dt>${k}</dt><dd>${escape(v)}</dd></div>`).join('');
+  const x=t.info||{}, cast=x.cast||(t.cast?t.cast.split(', '):[]);
+  const info=[[t.type==='Аниме'?'Студия':'Режиссёр',t.type==='Аниме'?t.maker:(x.director||t.maker)],['Год',t.year],['Страна',x.country],['Длительность',t.length],['Жанры',x.genres||t.genre],['Возраст',x.age],['Сценарий',x.writers],['Основано на',x.based&&'«'+x.based+'»'],['Награды',x.awards]]
+    .filter(pair=>pair[1]).map(([k,v])=>`<div${['Сценарий','Основано на','Награды'].includes(k)?' class="wide"':''}><dt>${k}</dt><dd>${escape(v)}</dd></div>`).join('')+
+    (cast.length?`<div class="wide"><dt>${t.type==='Аниме'?'Озвучивание':'В ролях'}</dt><dd><ul class="cast">${cast.map(n=>`<li>${escape(n)}</li>`).join('')}</ul></dd></div>`:'');
+  const credits=[x.director&&t.type!=='Аниме'?'Режиссёр: '+x.director.split(', ')[0]:'',cast.length?'В ролях: '+cast.slice(0,3).join(', '):''].filter(Boolean).join('  ·  ');
+  const oscar=x.awards&&/«Оскар/.test(x.awards.split(' · ')[0])&&!/номинац/.test(x.awards.split(' · ')[0])?x.awards.split(' · ')[0]:'';
   return `<a class="crumb link" href="#catalog/${categories.find(c=>c.type===t.type).key}">← ${typeLabel[t.type]}</a>
   <section class="premiere ${t.still||open?'wide':''}">
     <img class="scene" alt="" src="${escape(t.still||posterFor(t))}">
     <div class="feature"><div class="eyebrow">${[t.type,t.year,t.genre,t.length].filter(Boolean).map(escape).join(' · ')}</div>
     <h1>${escape(t.name)}</h1>${t.original?`<div class="original">${escape(t.original)}</div>`:''}
-    <p>${escape(t.description)}</p><div class="actions">
+    <p>${escape(t.description)}</p>${credits?`<p class="credits">${escape(credits)}</p>`:''}${oscar?`<p class="award">🏆 ${escape(oscar)}</p>`:''}<div class="actions">
     ${open?link(t.episodes?'Эпизоды':'▶ Смотреть',(t.episodes?'#episodes/':'#watch/')+id,'primary')+button('Смотреть вместе','create-room',id):''}
     ${open||t.yt||t.preview?button(open?'Первые 30 секунд':'▶ Смотреть трейлер','trailer',id,open?'subtle':'primary'):outbound(trailerSearch(t),'Найти трейлер','btn')}
     ${button(profile.favorites.includes(id)?'♥ В любимых':'♡ В любимые','favorite',id,'subtle')}
@@ -211,7 +217,7 @@ function details(t) {
     <div class="ratings"><div class="scores">${rate}</div><div class="mine"><small>Ваша оценка</small><div>${[1,2,3,4,5].map(n=>`<button aria-label="${n} из 5" aria-pressed="${n===selected}" class="star ${n<=selected?'lit':''}" data-action="rate" data-value="${id}:${n}">★</button>`).join('')}</div></div></div>
     ${friendsForTitle(id)}
     <div class="layout film-info"><section class="panel" id="discussion">${reviews(id)}</section>
-    <aside class="panel"><h2>Подробности</h2><dl>${info}<div><dt>Источник</dt><dd>${open?outbound('https://studio.blender.org/projects/'+(t.art||id)+'/','Blender Studio'):outbound(t.source,'Открыть на '+t.provider)}</dd></div></dl>
+    <aside class="panel"><h2>Подробности</h2><dl>${info}<div class="wide"><dt>Источник</dt><dd>${open?outbound('https://studio.blender.org/projects/'+(t.art||id)+'/','Blender Studio'):outbound(t.source,'Открыть на '+t.provider)}</dd></div></dl>
     ${open?'':`<p class="meta">Здесь доступен трейлер. Полная версия зависит от сервиса и региона.</p>`}
     ${scores.length?`<small>Снимок рейтингов · 18.12.2026. ${scores.some(s=>s[0].startsWith('RT'))?'RT — доля положительных оценок на Rotten Tomatoes.':''}</small>`:''}</aside></div>`+
     section('Похожие по настроению',grid(related.slice(0,6)));
