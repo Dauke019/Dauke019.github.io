@@ -318,6 +318,7 @@ function roomPage(code) {
     '<div class="reaction-bar"><div class="card-actions" aria-label="Быстрые реакции">' + Object.entries(reactions).map(([key, emoji]) =>
       '<button type="button" class="chip" data-action="reaction" data-value="' + key + '" aria-label="' + ({like:'Нравится',wow:'Удивление',heart:'Сердце',laugh:'Смех'}[key]) + '">' + emoji + '</button>'
     ).join('') + '</div>' + button('☆ Отметить момент', 'bookmark') + '</div><div id="reaction-status" class="meta" aria-live="polite"></div>' +
+    '<section id="voice" class="voice" aria-label="Голосовой чат"></section>' +
     '</section>' +
     '<section class="panel room-panel"><div class="room-tabs" aria-label="Панель комнаты">' +
     [['chat','Чат'],['queue','Очередь'],['moments','Моменты']].map(([key,label]) =>
@@ -433,7 +434,8 @@ function wirePlayer(view, id) {
     if (current?.playback?.at !== old.playback?.at) sync();
   };
   window.addEventListener('storage', remote);
-  playerCleanup = () => window.removeEventListener('storage', remote);
+  const stopVoice = wireVoice(id, video);
+  playerCleanup = () => { window.removeEventListener('storage', remote); stopVoice(); };
   renderRoomTools(id);
 }
 function render(focus = false) {
