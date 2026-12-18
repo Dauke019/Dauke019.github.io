@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#131210">
+  <title>Кадр — кино вместе</title>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script defer src="catalog-data.js?v=3"></script>
+  <script defer src="poster-data.js?v=3"></script>
+  <script defer src="social.js?v=3"></script>
+  <script defer src="app.js?v=3"></script>
+</head>
+<body>
+  <a class="skip" href="#main">К содержанию</a>
+  <header class="header">
+    <a class="brand" href="#home" aria-label="Кадр, главная"><span class="mark">▶</span> кадр<span class="period">.</span></a>
+    <nav aria-label="Разделы">
+      <a href="#home">Киноклуб</a><a href="#catalog">Каталог</a><a href="#rooms">Комнаты</a><a href="#feed">Лента</a><a href="#chats">Чаты<span id="chat-badge" class="nav-badge"></span></a><a href="#friends">Друзья</a>
+    </nav>
+    <div class="header-actions"><a class="icon-btn" href="#search" aria-label="Поиск">⌕</a><a class="avatar" id="avatar" href="#profile" aria-label="Профиль">Г</a></div>
+  </header>
+  <main id="main" tabindex="-1"></main>
+  <footer><a class="brand" href="#home">кадр<span class="period">.</span></a><span>Каталог <a href="https://tv.apple.com/" target="_blank" rel="noopener">Apple TV</a> · <a href="https://www.tvmaze.com/api" target="_blank" rel="noopener">TVmaze</a> · <a href="https://anilist.co/" target="_blank" rel="noopener">AniList</a></span><a href="#settings">Доступность</a></footer>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
